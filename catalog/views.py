@@ -1,6 +1,8 @@
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from .models import Category, Product
+from cart.forms import CartAddForm
+
 
 PRODUCTS_PER_PAGE = 8
 
@@ -40,4 +42,9 @@ def product_detail(request, slug):
     product = get_object_or_404(
         Product.objects.select_related("category"), slug=slug, is_active=True
     )
-    return render(request, "catalog/product_detail.html", {"product": product})
+    return render(
+        request,
+        "catalog/product_detail.html",
+        {"product": product, "cart_form": CartAddForm()},
+    )
+

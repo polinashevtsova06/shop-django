@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — {{ block.super }}{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">Оформление заказа</h1>
+  <div class="row g-4">
+    <div class="col-md-7">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary" type="submit">Подтвердить заказ</button>
+        <a class="btn btn-link" href="{% url 'cart:detail' %}">Назад в корзину</a>
+      </form>
+    </div>
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header">Состав заказа</div>
+        <ul class="list-group list-group-flush">
+          {% for line in lines %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ line.product.name }} × {{ line.quantity }}</span>
+              <span class="text-nowrap">{{ line.total|floatformat:"-2g" }} ₽</span>
+            </li>
+          {% endfor %}
+          <li class="list-group-item d-flex justify-content-between fw-bold">
+            <span>Итого</span>
+            <span class="text-nowrap">{{ total|floatformat:"-2g" }} ₽</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -13,6 +13,17 @@
       {% else %}
         <img class="img-fluid w-100 product-photo" src="{% static 'img/no-image.svg' %}" alt="Нет фото">
       {% endif %}
+    
+          {% if product.in_stock %}
+        <form method="post" action="{% url 'cart:add' product.pk %}" class="d-flex gap-2 my-3">
+          {% csrf_token %}
+          <input class="form-control" style="max-width: 100px"
+                 type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </form>
+      {% endif %}
+
+    
     </div>
     <div class="col-md-6">
       <h1 class="h3">{{ product.name }}</h1>

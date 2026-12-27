@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.pk }} — {{ block.super }}{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">Заказ №{{ order.pk }}</h1>
+  <div class="row g-4">
+    <div class="col-md-8">
+      <p>
+        <strong>Статус:</strong> {{ order.get_status_display }}<br>
+        <strong>Оформлен:</strong> {{ order.created_at|date:"d.m.Y H:i" }}<br>
+        <strong>Получатель:</strong> {{ order.full_name }} ({{ order.phone }})<br>
+        <strong>Адрес:</strong> {{ order.address }}
+        {% if order.comment %}<br><strong>Комментарий:</strong> {{ order.comment }}{% endif %}
+      </p>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th class="text-end">Цена</th>
+            <th class="text-end">Кол-во</th>
+            <th class="text-end">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td class="text-end text-nowrap">{{ item.price|floatformat:"-2g" }} ₽</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end text-nowrap">{{ item.line_total|floatformat:"-2g" }} ₽</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="fw-bold">
+            <td colspan="3" class="text-end">Итого:</td>
+            <td class="text-end text-nowrap">{{ order.total|floatformat:"-2g" }} ₽</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% if status_form %}
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">Управление статусом</div>
+          <div class="card-body">
+            <form method="post" action="{% url 'orders:change_status' order.pk %}">
+              {% csrf_token %}
+              {{ status_form.as_p }}
+              <button class="btn btn-success" type="submit">Обновить статус</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

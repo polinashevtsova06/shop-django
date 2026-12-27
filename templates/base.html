@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -13,11 +13,27 @@
   <nav class="navbar navbar-expand navbar-dark bg-dark">
     <div class="container">
       <a class="navbar-brand" href="{% url 'catalog:product_list' %}">Учебный магазин</a>
-      <form class="d-flex ms-auto" method="get" action="{% url 'catalog:product_list' %}">
+      <form class="d-flex ms-auto me-3" method="get" action="{% url 'catalog:product_list' %}">
         <input class="form-control form-control-sm me-2" type="search" name="q"
                value="{{ request.GET.q }}" placeholder="Поиск товаров">
         <button class="btn btn-outline-light btn-sm" type="submit">Найти</button>
       </form>
+      <a class="btn btn-outline-light btn-sm me-2" href="{% url 'cart:detail' %}">
+        Корзина ({{ cart_count }})
+      </a>
+      {% if user.is_authenticated %}
+        <a class="btn btn-outline-light btn-sm me-2" href="{% url 'orders:list' %}">Мои заказы</a>
+        {% if perms.orders.change_order %}
+          <a class="btn btn-outline-warning btn-sm me-2" href="{% url 'orders:manage' %}">Менеджер</a>
+        {% endif %}
+        <span class="navbar-text text-white small me-2">{{ user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-light btn-sm" type="submit">Выйти</button>
+        </form>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:login' %}">Войти</a>
+      {% endif %}
     </div>
   </nav>
   <div class="bg-light border-bottom mb-4">
@@ -41,3 +57,4 @@
   </main>
 </body>
 </html>
+
